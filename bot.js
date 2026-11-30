@@ -1,26 +1,24 @@
-const mineflayer = require('mineflayer');
+const net = require('net');
 
-function createBot() {
-  const bot = mineflayer.createBot({
-    host: 'nightlight.playserver.pro', // Put your server IP here (e.g., '://example.com')
-    port: 40602,            // Put your server port here (default is 25565)
-    username: 'nightlightbot121',    // Bot's in-game name (or Microsoft email if online-mode)
-    version: '1.21.11'      // Minecraft version
-    // auth: 'microsoft'    // Uncomment this line ONLY if your server is NOT cracked
-  });
+const host = 'nightlight.playserver.pro';
+const port = 40602;
 
-  bot.on('login', () => {
-    console.log('Bot connected to the server!');
-  });
+console.log('Testing Minecraft connection...');
 
-  // Auto-reconnect if kicked or disconnected
-  bot.on('end', () => {
-    console.log('Disconnected. Reconnecting in 5 seconds...');
-    setTimeout(createBot, 5000);
-  });
+const socket = net.createConnection({ host, port });
 
-  bot.on('error', (err) => console.log('Error:', err));
-}
+socket.setTimeout(10000);
 
-createBot();
+socket.on('connect', () => {
+  console.log('TCP CONNECTION SUCCESS!');
+  socket.destroy();
+});
 
+socket.on('timeout', () => {
+  console.log('TCP TIMEOUT: Railway cannot reach server');
+  socket.destroy();
+});
+
+socket.on('error', err => {
+  console.log('CONNECTION ERROR:', err.code, err.message);
+});
